@@ -1,0 +1,36 @@
+name: Build Roblox Input Router
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore RobloxInputRouter/RobloxInputRouter.csproj
+
+      - name: Build
+        run: dotnet build RobloxInputRouter/RobloxInputRouter.csproj -c Release --no-restore
+
+      - name: Publish single-file exe
+        run: dotnet publish RobloxInputRouter/RobloxInputRouter.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true -o ./publish
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RobloxInputRouter-win-x64
+          path: ./publish/*
+          retention-days: 30
